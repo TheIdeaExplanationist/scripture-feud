@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tool 2: Keyword, Theme &amp; Doctrine Cross-Reference Studio</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #090d16; color: #f8fafc; margin: 0; padding: 20px; line-height: 1.5; }
+  .wrap { max-width: 1200px; margin: 0 auto; }
+  h1 { color: #38bdf8; margin: 0 0 4px 0; font-size: 23px; }
+  .sub { color: #94a3b8; font-size: 14px; margin-bottom: 16px; }
+
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  .step-tag { font-size: 12px; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 10px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  label { display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 5px; }
+  input[type="file"], input[type="text"], select {
+    width: 100%; background: #0f172a; color: #fff; border: 1px solid #475569; padding: 8px 10px; border-radius: 6px; font-size: 14px; font-family: inherit;
+  }
+  button { background: #0284c7; color: #fff; border: none; padding: 9px 14px; border-radius: 6px; font-weight: 700; font-size: 13px; cursor: pointer; }
+  button:hover { background: #0369a1; }
+  button.ghost { background: #334155; }
+  button.ghost:hover { background: #475569; }
+  button.purple { background: #7c3aed; }
+  button.purple:hover { background: #6d28d9; }
+  .status { font-size: 13px; color: #fbbf24; font-weight: 600; margin-top: 8px; }
+
+  /* Mode Switcher Bar */
+  .mode-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .mode-btn {
+    background: #0f172a; border: 2px solid #334155; color: #94a3b8; padding: 12px; border-radius: 10px; text-align: left; cursor: pointer; transition: 0.15s;
+  }
+  .mode-btn:hover { border-color: #38bdf8; color: #fff; }
+  .mode-btn.active { background: #172554; border-color: #38bdf8; color: #fff; box-shadow: 0 0 15px rgba(56, 189, 248, 0.2); }
+  .mode-title { font-size: 15px; font-weight: 800; display: block; color: #38bdf8; }
+  .mode-desc { font-size: 12px; color: #cbd5e1; display: block; margin-top: 2px; }
+
+  /* Active Passage Card */
+  .anchor-box { background: #0f172a; border: 2px solid #fbbf24; border-radius: 10px; padding: 14px 18px; margin-bottom: 14px; }
+  .anchor-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+  .anchor-ref { font-size: 18px; font-weight: 800; color: #fbbf24; }
+  .theme-badge { font-size: 13px; color: #38bdf8; font-weight: 700; }
+  .anchor-text { font-size: 16.5px; color: #f8fafc; line-height: 1.6; }
+  .detected-strip { margin-top: 10px; padding-top: 10px; border-top: 1px solid #1e293b; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip { background: #1e293b; border: 1px solid #38bdf8; color: #7dd3fc; font-size: 12px; padding: 3px 9px; border-radius: 14px; font-weight: 700; }
+  .chip.doc { border-color: #a855f7; color: #e9d5ff; }
+  .nav-strip { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid #1e293b; }
+
+  /* Tile Output Cards */
+  .tile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .tile-card { background: #1e293b; border: 1px solid #334155; border-top: 4px solid #38bdf8; border-radius: 10px; padding: 14px; }
+  .tile-card.nt { border-top-color: #a855f7; }
+  .tile-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .badge-ot { background: #0369a1; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 4px; }
+  .badge-nt { background: #6d28d9; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 4px; }
+  .badge-genre { background: #0f172a; border: 1px solid #475569; color: #fbbf24; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 4px; }
+  .verse-body { background: #0f172a; padding: 10px 12px; border-radius: 6px; font-size: 14px; color: #f1f5f9; margin-bottom: 8px; }
+  .q-body { background: rgba(88, 28, 135, 0.25); border-left: 3px solid #fbbf24; padding: 8px 10px; border-radius: 4px; font-size: 13px; color: #fef08a; font-style: italic; }
+  .lens-filter-box { background: #172554; border: 1px solid #3b82f6; border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; display: none; }
+  .lens-filter-box.show { display: block; }
+  .section-heading { font-size: 14px; font-weight: 800; color: #fbbf24; text-transform: uppercase; letter-spacing: 0.6px; margin: 16px 0 10px 0; }
+  .stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+  .stat-tile { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 10px; text-align: center; }
+  .stat-num { font-size: 26px; font-weight: 900; color: #38bdf8; }
+  .stat-label { font-size: 11px; color: #94a3b8; text-transform: uppercase; font-weight: 700; }
+  .col-box { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 14px; max-height: 540px; overflow-y: auto; }
+  .col-title { font-size: 14px; font-weight: 800; margin: 0 0 10px 0; padding-bottom: 8px; border-bottom: 1px solid #334155; }
+  .vault-item { background: #0f172a; border-left: 4px solid #38bdf8; padding: 9px 12px; border-radius: 6px; margin-bottom: 9px; font-size: 13.5px; }
+  .vault-item.nt { border-left-color: #a855f7; }
+  .vault-item.q { border-left-color: #fbbf24; font-style: italic; }
+  .ref-tag { font-weight: 800; color: #93c5fd; margin-bottom: 3px; display: flex; justify-content: space-between; font-style: normal; }
+  .vault-item.nt .ref-tag { color: #d8b4fe; }
+  .vault-item.q .ref-tag { color: #fde047; }
+  .vote-pill { background: #1e293b; color: #94a3b8; font-size: 11px; padding: 1px 6px; border-radius: 4px; border: 1px solid #334155; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Tool 2: Keyword, Theme &amp; Doctrine Cross-Reference Studio</h1>
+  <div class="sub">Switch live between Keyword Mode, Theme Mode (373 Pairs + Synonyms), and Doctrine Mode (L1–L11 Lenses including the 10 Commandments &amp; God Tests Man).</div>
+
+  <!-- STEP 1: LOAD SOURCE FILES -->
+  <div class="card">
+    <div class="step-tag">Step 1: Load Source Files (Or Test With Built-In Samples)</div>
+    <div class="grid-3">
+      <div>
+        <label>1. ASV Bible JSON (z-asv.json):</label>
+        <input type="file" id="asvInput" accept=".json">
+      </div>
+      <div>
+        <label>2. OpenBible cross_references.txt:</label>
+        <input type="file" id="xrefInput" accept=".txt">
+      </div>
+      <div>
+        <label>3. 365-Day Master Reading Plan CSV:</label>
+        <input type="file" id="planInput" accept=".csv">
+      </div>
+    </div>
+    <div class="status" id="dbStatus">Built-in sample active (Exodus 20:17–20 &amp; Genesis 1:1–3). Load your full files above anytime!</div>
+  </div>
+
+  <!-- STEP 2: PASSAGE & BOARD SETTINGS -->
+  <div class="card">
+    <div class="step-tag">Step 2: Story Chunk &amp; Board Settings</div>
+    <div class="grid-2" style="margin-bottom: 12px;">
+      <div>
+        <label>Jump to Reading Plan Day:</label>
+        <select id="daySelect" onchange="jumpToPlanDay()">
+          <option value="">(Load Reading Plan CSV to enable Day Jump)</option>
+        </select>
+      </div>
+      <div>
+        <label>Or Paste Any Passage from BibleGateway:</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="pasteRef" placeholder="Ref (e.g., Exodus 20:17)" style="width:36%;">
+          <input type="text" id="pasteText" placeholder="Paste Scripture text here...">
+          <button onclick="inspectPastedText()">Run</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div>
+        <label>Book:</label>
+        <select id="bookSelect" onchange="updateChapters()"></select>
+      </div>
+      <div>
+        <label>Chapter:</label>
+        <select id="chapterSelect" onchange="updateVerses()"></select>
+      </div>
+      <div>
+        <label>Start Verse:</label>
+        <select id="verseSelect" onchange="buildCurrentView()"></select>
+      </div>
+      <div>
+        <label>Chunk Size &amp; Tile Count:</label>
+        <div style="display:flex; gap:6px;">
+          <select id="chunkSize" onchange="buildCurrentView()">
+            <option value="30">~30w</option>
+            <option value="75" selected>~75w</option>
+            <option value="150">~150w</option>
+          </select>
+          <select id="tileCount" onchange="buildCurrentView()">
+            <option value="2">2 Tiles</option>
+            <option value="4" selected>4 Tiles</option>
+            <option value="6">6 Tiles</option>
+            <option value="8">8 Tiles</option>
+            <option value="10">10 Tiles</option>
+            <option value="15">15 Tiles</option>
+            <option value="20">20 Tiles</option>
+            <option value="999">All Tiles</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+ 
+  <!-- ========================================================================== -->
+  <!-- START SECTION 0: MODE BAR, LENS FILTER & X-RAY LAYOUT                      -->
+  <!-- ========================================================================== -->
+
+ <!-- STEP 3: 3-WAY CROSS-REFERENCE MODE SWITCHER -->
+  <div class="mode-bar">
+    <div class="mode-btn active" id="mode_keyword" onclick="setMode('keyword')">
+      <span class="mode-title">1. Keyword Mode</span>
+      <span class="mode-desc">Pulls top TSK cross-references sharing literal words from the passage.</span>
+    </div>
+    <div class="mode-btn" id="mode_theme" onclick="setMode('theme')">
+      <span class="mode-title">2. Theme Mode (373 Pairs)</span>
+      <span class="mode-desc">Matches your 373 Tag Pairs + Synonyms (including prove/try → Trials/Testing).</span>
+    </div>
+    <div class="mode-btn" id="mode_doctrine" onclick="setMode('doctrine')">
+      <span class="mode-title">3. Doctrine Mode (L1–L11 Lenses)</span>
+      <span class="mode-desc">Filter by Micah 6:8, 1 John 2:16, 10 Commandments, God Tests Man &amp; more.</span>
+    </div>
+  </div>
+
+  <!-- DOCTRINE SEGMENT / LENS FILTER DROPDOWN -->
+  <div class="lens-filter-box" id="lensFilterBox">
+    <div class="grid-2" style="align-items:center;">
+      <div>
+        <label style="color:#93c5fd; margin-bottom:4px;">Filter by Specific Doctrine Segment / Lens:</label>
+        <select id="doctrineSegmentSelect" onchange="buildCurrentView()"></select>
+      </div>
+      <div style="font-size:12.5px; color:#cbd5e1;">
+        Choose <strong>Auto-Detect All Matching Lenses</strong> to see everything that fits this passage, or lock onto one segment (e.g., <em>L1 Micah 6:8</em> or <em>L2 1 John 2:16</em>) to filter both the top tiles and the 3-column X-Ray vault below.
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVE SCRIPTURE & DETECTED TAGS/LENSES -->
+  <div class="anchor-box">
+    <div class="anchor-header">
+      <div class="anchor-ref" id="activeRef">GEN 1:1–3</div>
+      <div class="theme-badge" id="activeTheme">Creation of the World &amp; Humanity</div>
+    </div>
+    <div class="anchor-text" id="activeText"></div>
+    <div class="detected-strip" id="detectedStrip"></div>
+    <div class="nav-strip">
+      <button class="ghost" onclick="prevChunk()">← Previous Chunk</button>
+      <span id="progressLabel" style="font-size:13px; color:#93c5fd; font-weight:700;">Ready</span>
+      <button class="purple" onclick="nextChunk()">Next Story Chunk →</button>
+    </div>
+  </div>
+
+  <!-- TOP LAYER: SELECTED ACTIVE BOARD TILES -->
+  <div class="section-heading" id="topTilesHeading">Active Board Tiles (Top 4)</div>
+  <div class="tile-grid" id="tilesGrid"></div>
+
+  <!-- BOTTOM LAYER: FULL 3-COLUMN X-RAY VAULT -->
+  <div class="section-heading" id="vaultHeading">Full Cross-Reference X-Ray Vault (Everything in Pool)</div>
+  <div class="stats-bar">
+    <div class="stat-tile"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Total TSK Pool</div></div>
+    <div class="stat-tile"><div class="stat-num" id="statOT" style="color:#38bdf8;">0</div><div class="stat-label">Old Testament Refs</div></div>
+    <div class="stat-tile"><div class="stat-num" id="statNT" style="color:#c084fc;">0</div><div class="stat-label">New Testament Refs</div></div>
+    <div class="stat-tile"><div class="stat-num" id="statQ" style="color:#fbbf24;">0</div><div class="stat-label">Valid '?' Matches</div></div>
+  </div>
+
+  <div class="grid-3">
+    <div class="col-box">
+      <h3 class="col-title" style="color:#38bdf8;">Old Testament Cross-References</h3>
+      <div id="otList"></div>
+    </div>
+    <div class="col-box">
+      <h3 class="col-title" style="color:#c084fc;">New Testament Cross-References</h3>
+      <div id="ntList"></div>
+    </div>
+    <div class="col-box">
+      <h3 class="col-title" style="color:#fde047;">Valid Biblical '?' Questions</h3>
+      <div id="qList"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================== -->
+  <!-- END SECTION 0: MODE BAR, LENS FILTER & X-RAY LAYOUT                        -->
+  <!-- ========================================================================== -->
+
+<script>
+// ==========================================================================================
+// 1. START SECTION 1: BOOK MAPS & GENRE CLASSIFIER (LAW, WISDOM, PROPHETS, GOSPEL, EPISTLE)
+// ==========================================================================================
+const OT_BOOKS = new Set(["GEN","EXO","LEV","NUM","DEU","JOS","JDG","RUT","1SA","2SA","1KI","2KI","1CH","2CH","EZR","NEH","EST","JOB","PSA","PRO","ECC","SNG","ISA","JER","LAM","EZK","DAN","HOS","JOL","AMO","OBA","JON","MIC","NAH","HAB","ZEP","HAG","ZEC","MAL"]);
+const BOOK_MAP = {
+  "Gen":"GEN","Genesis":"GEN","Exod":"EXO","Exodus":"EXO","Lev":"LEV","Leviticus":"LEV","Num":"NUM","Numbers":"NUM","Deut":"DEU","Deuteronomy":"DEU",
+  "Josh":"JOS","Joshua":"JOS","Judg":"JDG","Judges":"JDG","Ruth":"RUT","1Sam":"1SA","1 Samuel":"1SA","2Sam":"2SA","2 Samuel":"2SA",
+  "1Kgs":"1KI","1 Kings":"1KI","2Kgs":"2KI","2 Kings":"2KI","1Chr":"1CH","1 Chronicles":"1CH","2Chr":"2CH","2 Chronicles":"2CH",
+  "Ezra":"EZR","Neh":"NEH","Nehemiah":"NEH","Esth":"EST","Esther":"EST","Job":"JOB","Ps":"PSA","Psalms":"PSA","Psalm":"PSA",
+  "Prov":"PRO","Proverbs":"PRO","Eccl":"ECC","Ecclesiastes":"ECC","Song":"SNG","Song of Solomon":"SNG","Isa":"ISA","Isaiah":"ISA",
+  "Jer":"JER","Jeremiah":"JER","Lam":"LAM","Lamentations":"LAM","Ezek":"EZK","Ezekiel":"EZK","Dan":"DAN","Daniel":"DAN",
+  "Hos":"HOS","Hosea":"HOS","Joel":"JOL","Amos":"AMO","Obad":"OBA","Obadiah":"OBA","Jonah":"JON","Mic":"MIC","Micah":"MIC",
+  "Nah":"NAH","Nahum":"NAH","Hab":"HAB","Habakkuk":"HAB","Zeph":"ZEP","Zephaniah":"ZEP","Hag":"HAG","Haggai":"HAG",
+  "Zech":"ZEC","Zechariah":"ZEC","Mal":"MAL","Malachi":"MAL","Matt":"MAT","Matthew":"MAT","Mark":"MRK","Luke":"LUK",
+  "John":"JHN","Acts":"ACT","Rom":"ROM","Romans":"ROM","1Cor":"1CO","1 Corinthians":"1CO","2Cor":"2CO","2 Corinthians":"2CO",
+  "Gal":"GAL","Galatians":"GAL","Eph":"EPH","Ephesians":"EPH","Phil":"PHP","Philippians":"PHP","Col":"COL","Colossians":"COL",
+  "1Thess":"1TH","1 Thessalonians":"1TH","2Thess":"2TH","2 Thessalonians":"2TH","1Tim":"1TI","1 Timothy":"1TI","2Tim":"2TI","2 Timothy":"2TI",
+  "Titus":"TIT","Phlm":"PHM","Philemon":"PHM","Heb":"HEB","Hebrews":"HEB","Jas":"JAS","James":"JAS","1Pet":"1PE","1 Peter":"1PE",
+  "2Pet":"2PE","2 Peter":"2PE","1John":"1JN","1 John":"1JN","2John":"2JN","2 John":"2JN","3John":"3JN","3 John":"3JN","Jude":"JUD","Rev":"REV","Revelation":"REV"
+};
+
+function getGenre(bk) {
+  if (new Array("GEN","EXO","LEV","NUM","DEU").includes(bk)) return "Law";
+  if (new Array("JOB","PSA","PRO","ECC","SNG").includes(bk)) return "Wisdom";
+  if (new Array("ISA","JER","LAM","EZK","DAN","HOS","JOL","AMO","OBA","JON","MIC","NAH","HAB","ZEP","HAG","ZEC","MAL").includes(bk)) return "Prophets";
+  if (new Array("MAT","MRK","LUK","JHN").includes(bk)) return "Gospel";
+  if (bk === "ACT") return "History";
+  if (bk === "REV") return "Apocalyptic";
+  if (OT_BOOKS.has(bk)) return "OT History";
+  return "Epistle";
+}
+
+// ============================================================================
+// END SECTION 1: BOOK MAPS & GENRE CLASSIFIER
+// ============================================================================
+
+// ============================================================================
+// START SECTION 2: 373 TAG PAIRS & SYNONYM THESAURUS
+// ============================================================================
+
+const MASTER_TAGS = {
+  "God's Character, Presence & Sovereignty": new Array(
+    "[Peace / Promises]","[Asking / Trust]","[Awe / Creation]","[Awe / Reverence]","[Calling / Grace]","[Creation / Wonder]","[Deliverance / Memory]","[Deliverance / Rescue]","[Faithfulness / Generations]","[Fear / Love]","[Fear / Rescue]","[Forgiveness / Cleansing]","[Freedom / Chains]","[Generosity / Blessing]","[Grace / Earning]","[Grace / Enough]","[Grace / Second Chances]","[Grace / Standards]","[Grace / Worthiness]","[Guidance / Path]","[Guidance / Speed]","[Guilt / Cleansing]","[Humility / Grace]","[Identity / Adoption]","[Identity / Labels]","[Joy / Restoration]","[Justice / Mercy]","[Justice / Patience]","[Legalism / Grace]","[Light / Darkness]","[Light / Dawn]","[Loneliness / Presence]","[Lost / Pursuit]","[Memory / Faithfulness]","[Mercy / Rules]","[Mercy / Unfairness]","[Miracles / Ordinary]","[Prayer / Honesty]","[Prayer / Persistence]","[Prayer / Supplication]","[Presence / Emmanuel]","[Presence / Sending]","[Protection / Anxiety]","[Provision / Daily Bread]","[Provision / Scarcity]","[Refuge / Safety]","[Refuge / Shelter]","[Shepherd / Provision]","[Sight / Blindness]","[Spirit / Fruit]","[Strength / Breath]","[Worship / Attention]"
+  ),
+  "Spiritual Warfare, Deception & Discernment": new Array(
+    "[Armor / Readiness]","[Curiosity / Assumptions]","[Discernment / Spirits]","[Freedom / Rules]","[Heart / Guarding]","[Heart / Hardness]","[Idolatry / Compromise]","[Invitation / Excuses]","[Judgment / Blind Spots]","[Mercy / Ritual]","[Narrow Path / Crowd]","[Presence / Distraction]","[Purification / Focus]","[Readiness / Distraction]","[Renewal / Mind]","[Scripture / Familiarity]","[Scripture / Mirror]","[Searching / Self-Awareness]","[Seeds / Receptivity]","[Self-Righteousness / Confession]","[Spiritual Warfare / Mind]","[Temptation / Triggers]","[Truth / Deception]","[Truth / Freedom]","[Truth / Light]","[Truth / Offense]","[Truth / Spin]","[Voice / Familiarity]","[Watchfulness / Alertness]"
+  ),
+  "Faith, Trust & Surrender": new Array(
+    "[Trials / Testing]","[Calling / Reluctance]","[Courage / Calling]","[Courage / Lions]","[Courage / Minority]","[Courage / Risk]","[Doubt / Honest Questions]","[Doubt / Steadiness]","[Endurance / Furnace]","[Failure / Resilience]","[Faith / Doubt]","[Faith / Evidence]","[Faith / Next Step]","[Faith / Smallness]","[Faith / Surrender]","[Faith / Works]","[Faithfulness / Finish]","[Faithfulness / Minority]","[Faithfulness / Night]","[Faithfulness / Pressure]","[Fear / Courage]","[Fear / Trust]","[Fear / Uncertainty]","[Foundation / Crisis]","[Hope / Anchor]","[Hope / Darkness]","[Hope / Delay]","[Hope / Disappointment]","[Hope / Exile]","[Hope / Future]","[Memory / Foundation]","[Obedience / Cost]","[Obedience / Timing]","[Patience / Control]","[Patience / Harvest]","[Patience / Timing]","[Patience / Vision]","[Peace / Storm]","[Perseverance / Fatigue]","[Perseverance / Race]","[Perseverance / Storms]","[Purpose / Season]","[Strategy / Trust]","[Suffering / Endurance]","[Suffering / Meaning]","[Suffering / Purpose]","[Talent / Fear]","[Trust / Control]","[Trust / Darkness]","[Trust / Steps]","[Trust / Understanding]","[Truth / Anchor]","[Waiting / Trust]","[Wilderness / Transition]","[Worry / Control]"
+  ),
+  "Inner Life, Heart & Emotions": new Array(
+    "[Contentment / Enough]","[Envy / Peace]","[Anger / Cooling Down]","[Anger / Lament]","[Attention / Priorities]","[Comfort / Mourning]","[Compassion / Tears]","[Complaints / Gratitude]","[Contentment / Ambition]","[Contentment / Chains]","[Death / Perspective]","[Envy / Gratitude]","[Envy / Justice]","[Eternity / Urgency]","[Fear / Security]","[Forgiveness / Self]","[Gratitude / Entitlement]","[Gratitude / Harvest]","[Gratitude / Memory]","[Gratitude / Perspective]","[Gratitude / Small Things]","[Grief / Anger]","[Grief / Loss]","[Guilt / Shame]","[Hope / Soul]","[Joy / Celebration]","[Joy / Circumstances]","[Joy / Gratitude]","[Joy / Morning]","[Joy / Rejoicing]","[Joy / Reunion]","[Joy / Singing]","[Joy / Trial]","[Joy / Wells]","[Lament / Honesty]","[Lament / Tears]","[Money / Contentment]","[Obedience / Joy]","[Patience / Temper]","[Peace / Guarding]","[Peace / Stillness]","[Praise / Gratitude]","[Refuge / Storm]","[Renewal / Heart]","[Rest / Burden]","[Rest / Guilt]","[Rest / Restoration]","[Rest / Sabbath]","[Rest / Sleep]","[Solitude / Noise]","[Suffering / Comfort]","[Suffering / Praise]","[Thankfulness / Singing]","[Thirst / Longing]","[Wisdom / Peace]","[Wisdom / Timing]"
+  ),
+  "Character, Humility & Integrity": new Array(
+    "[Accountability / Choices]","[Ambition / Motive]","[Blame / Responsibility]","[Change / Habits]","[Change / Stubbornness]","[Cost / Commitment]","[Courage / Reputation]","[Diligence / Rhythm]","[Discipline / Feedback]","[Fasting / Appetite]","[Fruit / Evidence]","[Honesty / Mistakes]","[Hope / Ruins]","[Humility / Ashes]","[Humility / Dependence]","[Humility / Honor]","[Humility / Posture]","[Humility / Pride]","[Humility / Service]","[Integrity / Heart]","[Integrity / Legacy]","[Integrity / Pressure]","[Integrity / Private Life]","[Integrity / Shortcuts]","[Integrity / Small Choices]","[Laziness / Overwhelm]","[Legacy / Now]","[Memory / Legacy]","[Obedience / Partial]","[Obedience / Small Steps]","[Pride / Comparison]","[Pride / Fall]","[Pride / Kingdoms]","[Pride / Self-Protection]","[Renewal / Change]","[Repentance / Change]","[Repentance / Pride]","[Repentance / Return]","[Repentance / Turning]","[Reputation / Trust]","[Self-Control / Appetite]","[Self-Control / Desires]","[Service / Gladness]","[Service / Lowliness]","[Status / Greatness]","[Stubbornness / Wisdom]","[Teachability / Wisdom]","[Victory / Credit]","[Vows / Commitments]","[Weakness / Boasting]","[Weakness / Power]","[Weakness / Strength]"
+  ),
+  "Wisdom, Speech & Decision-Making": new Array(
+    "[Correction / Discipline]","[Counsel / Plans]","[Courage / Speaking]","[Courage / Witness]","[Foolishness / Arguing]","[Foolishness / Repetition]","[Heart / Words]","[Humility / Listening]","[Integrity / Speech]","[Listening / Noise]","[Silence / Listening]","[Silence / Wisdom]","[Speech / Meditation]","[Speech / Silence]","[Tongue / Steering]","[Truth / Building Up]","[Truth / Kindness]","[Truth / Love]","[Vision / Direction]","[Wisdom / Counsel]","[Wisdom / Decision Making]","[Wisdom / Experience]","[Wisdom / Humility]","[Wisdom / Learning]","[Wisdom / Listening]","[Wisdom / Numbering Days]","[Wisdom / Outcomes]","[Wisdom / Simplicity]","[Wisdom / Speech]","[Words / Timing]"
+  ),
+  "Relationships, Family & Conflict": new Array(
+    "[Anger / Boundaries]","[Anger / Righteousness]","[Betrayal / Forgiveness]","[Betrayal / Loyalty]","[Betrayal / Trust]","[Borders / Limits]","[Community / Accountability]","[Community / Bearing Loads]","[Community / Conflict]","[Community / Iron]","[Community / Isolation]","[Compassion / Action]","[Compassion / Brokenness]","[Compassion / Crowd]","[Compassion / Fatigue]","[Compassion / Judgment]","[Compassion / Outsiders]","[Conflict / De-escalation]","[Correction / Parenting & Mentoring]","[Encouragement / Lift]","[Encouragement / Timing]","[Family / Legacy]","[Family / Loyalty]","[Forgiveness / Active Harm]","[Forgiveness / Debt]","[Forgiveness / Depth]","[Forgiveness / Justice]","[Forgiveness / Kindness]","[Forgiveness / Limits]","[Friendship / Honesty]","[Friendship / Vulnerability]","[Generations / Inheritance]","[Gossip / Curiosity]","[Gossip / Loyalty]","[Honor / Elders]","[Hospitality / Strangers]","[Hospitality / Table]","[Hospitality / Welcome]","[Jealousy / Rivalry]","[Kindness / Strength]","[Love / Action]","[Love / Beginning]","[Love / Enemies]","[Love / Patience]","[Love / Pursuit]","[Love / Sacrifice]","[Love / Steadfastness]","[Loyalty / Crisis]","[Loyalty / Friendship]","[Marriage / Partnership]","[Mercy / Compassion]","[Neighbor / Compassion]","[Neighbors / Boundaries]","[Parenting / Guidance]","[Peace / Avoidance]","[Peace / Greeting]","[Peace / Home]","[Reconciliation / Debt]","[Reconciliation / First Move]","[Submission / Mutual Honor]","[Suffering / Fellowship]","[Testimony / Story]","[Truth / Flattery]","[Unity / Community]","[Unity / Differences]","[Words / Damage]","[Words / Healing]"
+  ),
+  "Stewardship, Work & Kingdom Mission": new Array(
+    "[Courage / Opposition]","[Creation / Stewardship]","[Generosity / Credit]","[Generosity / Open Hands]","[Generosity / Refreshment]","[Generosity / Scarcity]","[Generosity / Secret]","[Generosity / Sharing]","[Generosity / Time]","[Giving / Cheerfulness]","[Harvest / Workers]","[Justice / Oppression]","[Justice / Scales]","[Justice / Voice]","[Leadership / Power]","[Leadership / Shepherding]","[Light / Hiding]","[Light / Influence]","[Light / Nations]","[Money / Debt]","[Money / Loyalty]","[Money / Security]","[Salt / Flavor]","[Sending / Action]","[Service / Availability]","[Stewardship / Leadership]","[Stewardship / Ownership]","[Stewardship / Time]","[Treasure / Value]","[Watchman / Responsibility]","[Work / Identity]","[Work / Meaning]"
+  )
+};
+
+const ALL_373_TAGS = Object.values(MASTER_TAGS).flat();
+
+const CONCEPT_SYNONYMS = {
+  "trials": new Array("trial", "testing", "test", "prove", "proved", "proveth", "proving", "try", "tried", "trieth", "refine", "furnace", "hardship"),
+  "testing": new Array("test", "prove", "proved", "proveth", "proving", "try", "tried", "trieth", "examine", "sift"),
+  "envy": new Array("covet", "covetousness", "jealous", "jealousy", "greed", "desire", "rivalry", "neighbor", "wealth"),
+  "contentment": new Array("content", "enough", "satisfied", "tranquil", "covet", "greed", "riches", "abundance"),
+  "light": new Array("darkness", "shine", "illuminated", "bright", "dawn", "lamp", "day"),
+  "fear": new Array("afraid", "scared", "reverence", "awe", "tremble", "sin not"),
+  "idolatry": new Array("idol", "idols", "graven", "image", "other gods", "worship", "compromise"),
+  "anger": new Array("murder", "kill", "wrath", "hatred", "hate", "rage", "enemy"),
+  "truth": new Array("false witness", "lie", "lying", "deceit", "deceive", "honest", "slander"),
+  "rest": new Array("sabbath", "weary", "tired", "burden", "heavy", "sleep", "cease")
+};
+
+// ============================================================================
+// END SECTION 2: 373 TAG PAIRS & SYNONYM THESAURUS
+// ============================================================================
+
+// ============================================================================
+// START SECTION 3: DOCTRINE LENSES (L1-L11)
+// ============================================================================
+
+const DOCTRINE_LENSES = new Array(
+  {
+    id: "L1_Micah",
+    label: "L1: Micah 6:8 (Do Justly, Love Mercy, Walk Humbly)",
+    triggers: new Array("justly", "justice", "mercy", "compassion", "humble", "humbly", "oppressed", "poor", "widow", "fatherless", "righteousness"),
+    facets: new Array(
+      { name: "L1a: Do Justly (Cause & Effect)", terms: new Array("justly", "justice", "judgment", "oppressed", "scales", "righteous") },
+      { name: "L1b: Love Mercy (Compassion Without Excuse)", terms: new Array("mercy", "compassion", "kindness", "forgive", "poor", "stranger") },
+      { name: "L1c: Walk Humbly with God", terms: new Array("humble", "humbly", "lowly", "pride", "bow", "fear", "meek") }
+    ),
+    anchors: new Array("MIC.6.8", "MAT.23.23", "JAS.2.13", "PRO.21.3", "ISA.1.17", "1PE.5.5")
+  },
+  {
+    id: "L2_1John",
+    label: "L2: 1 John 2:16 (Lust of Eyes, Flesh & Pride of Life)",
+    triggers: new Array("eyes", "saw", "flesh", "appetite", "pride", "boast", "lust", "desire", "covet", "delight", "world"),
+    facets: new Array(
+      { name: "L2a: Lust of the Eyes (How It Looks)", terms: new Array("eyes", "saw", "sight", "beheld", "look", "beauty", "delight") },
+      { name: "L2b: Lust of the Flesh (Comfort & Appetite)", terms: new Array("flesh", "eat", "food", "pleasure", "appetite", "comfort", "body") },
+      { name: "L2c: Pride of Life (Dignity & Superiority)", terms: new Array("pride", "proud", "boast", "wise", "great", "name", "exalt") }
+    ),
+    anchors: new Array("1JN.2.16", "GEN.3.6", "MAT.4.3", "MAT.4.6", "MAT.4.8", "PRO.27.20")
+  },
+  {
+    id: "L3_James",
+    label: "L3: James 1:14–15 (Enticement → Lust → Sin → Death)",
+    triggers: new Array("enticed", "lust", "sin", "death", "tempted", "drawn away", "conceive"),
+    facets: new Array(
+      { name: "L3a: Enticement & Drawn Away", terms: new Array("enticed", "drawn", "tempted", "deceived", "subtle") },
+      { name: "L3b: Sin & Consequence of Death", terms: new Array("sin", "death", "die", "perish", "wages") }
+    ),
+    anchors: new Array("JAS.1.14", "JAS.1.15", "ROM.6.23", "GEN.3.4", "PRO.14.12", "EZE.18.20")
+  },
+  {
+    id: "L4_2Tim",
+    label: "L4: 2 Timothy 3:16 (Teaching, Rebuking, Correcting, Training)",
+    triggers: new Array("teach", "teaching", "rebuke", "reprove", "correct", "train", "instruction", "commandment", "statute"),
+    facets: new Array(
+      { name: "L4a: Teaching & Doctrine", terms: new Array("teach", "teaching", "doctrine", "word", "truth") },
+      { name: "L4b: Rebuking & Correcting", terms: new Array("rebuke", "reprove", "correct", "warn", "turn") },
+      { name: "L4c: Training in Righteousness", terms: new Array("train", "instruction", "walk", "equipped", "good work") }
+    ),
+    anchors: new Array("2TI.3.16", "2TI.3.17", "PSA.119.105", "PRO.6.23", "HEB.4.12", "JOS.1.8")
+  },
+  {
+    id: "L5_2Peter",
+    label: "L5: 2 Peter 1:5–7 (Faith → Virtue → Knowledge → Love)",
+    triggers: new Array("faith", "virtue", "knowledge", "temperance", "self-control", "patience", "godliness", "love", "kindness"),
+    facets: new Array(
+      { name: "L5a: Faith & Virtue / Goodness", terms: new Array("faith", "virtue", "goodness", "believe") },
+      { name: "L5b: Knowledge & Self-Control", terms: new Array("knowledge", "temperance", "self-control", "understanding", "wisdom") },
+      { name: "L5c: Patience, Godliness & Love", terms: new Array("patience", "godliness", "kindness", "love", "charity") }
+    ),
+    anchors: new Array("2PE.1.5", "2PE.1.6", "2PE.1.7", "GAL.5.22", "GAL.5.23", "1CO.13.4")
+  },
+  {
+    id: "L6_God_Agency",
+    label: "L6: What God Does (To, For, Within & Through You)",
+    triggers: new Array("created", "formed", "deliver", "save", "grace", "spirit", "light", "presence", "blessed", "gave"),
+    facets: new Array(
+      { name: "L6a: What God Does To & For You", terms: new Array("created", "formed", "made", "gave", "deliver", "save", "blessed") },
+      { name: "L6b: What God Does Within You", terms: new Array("spirit", "heart", "light", "shined", "new", "mind") },
+      { name: "L6c: What God Does Through & In Spite of You", terms: new Array("worketh", "send", "witness", "glory", "power", "strength") }
+    ),
+    anchors: new Array("GEN.1.1", "GEN.1.3", "2CO.4.6", "PHP.2.13", "EPH.2.10", "EZE.36.26")
+  },
+  {
+    id: "L7_LordsPrayer",
+    label: "L7: The Lord's Prayer (Matthew 6:9–13 Posture)",
+    triggers: new Array("father", "heaven", "name", "kingdom", "will", "bread", "forgive", "temptation", "evil", "glory"),
+    facets: new Array(
+      { name: "L7a: God's Name, Kingdom & Will", terms: new Array("father", "heaven", "name", "kingdom", "will") },
+      { name: "L7b: Daily Bread, Forgiveness & Deliverance", terms: new Array("bread", "forgive", "debt", "temptation", "evil") }
+    ),
+    anchors: new Array("MAT.6.9", "MAT.6.10", "MAT.6.11", "MAT.6.12", "MAT.6.13", "LUK.11.2")
+  },
+  {
+    id: "L8_Fragility",
+    label: "L8: Fragility of Faith (Fear, Doubt & Trembling)",
+    triggers: new Array("fear", "afraid", "tremble", "doubt", "faint", "weak", "sin not", "troubled"),
+    facets: new Array(
+      { name: "L8a: Human Fear & Trembling", terms: new Array("fear", "afraid", "tremble", "faint", "weak") },
+      { name: "L8b: God's Steadying Answer", terms: new Array("fear not", "strength", "help", "grace", "peace") }
+    ),
+    anchors: new Array("EXO.20.20", "MRK.9.24", "2CO.12.9", "ISA.41.10", "PSA.46.1", "JHN.14.27")
+  },
+  {
+    id: "L10_TenCommandments",
+    label: "L10: The 10 Commandments (Exodus 20:1–17 & Heart Echoes)",
+    triggers: new Array("covet", "envy", "greed", "other gods", "idol", "sabbath", "rest", "honor", "kill", "murder", "adultery", "steal", "false witness", "neighbor"),
+    facets: new Array(
+      { name: "L10 Cmd #1–4: Loving God (Allegiance, Worship, Sabbath)", terms: new Array("other gods", "idol", "name", "sabbath", "rest", "worship") },
+      { name: "L10 Cmd #5–9: Loving Neighbor (Honor, Life, Purity, Truth)", terms: new Array("honor", "kill", "murder", "adultery", "steal", "false witness", "truth") },
+      { name: "L10 Cmd #10: Do Not Covet (Envy vs. Contentment)", terms: new Array("covet", "envy", "greed", "content", "neighbor", "riches") }
+    ),
+    anchors: new Array("EXO.20.17", "ECC.4.4", "PRO.14.30", "LUK.12.15", "PHP.4.11", "MAT.5.21")
+  },
+  {
+    id: "L11_GodTestsMan",
+    label: "L11: God Tests / Proves Man (Exod 20:20 • Eccl 3:18)",
+    triggers: new Array("prove", "proved", "proveth", "test", "try", "tried", "trieth", "refine", "furnace", "humble"),
+    facets: new Array(
+      { name: "L11a: Law — God Proving His People", terms: new Array("prove", "proved", "humble", "wilderness", "fear") },
+      { name: "L11b: Wisdom & Epistle — Refining the Heart", terms: new Array("proveth", "try", "tried", "trieth", "furnace", "patience") }
+    ),
+    anchors: new Array("EXO.20.20", "DEU.8.2", "ECC.3.18", "PRO.17.3", "JAS.1.3", "1PE.1.7")
+  }
+);
+
+// ============================================================================
+// END SECTION 3: DOCTRINE LENSES (L1-L11)
+// ============================================================================
+
+// ============================================================================
+// 4. START SECTION 4: BUILT-IN SAMPLE ASV & TSK DATA & STOP WORDS  
+// ============================================================================
+const STOP_WORDS = new Set(["the","and","of","to","in","that","he","unto","for","it","his","with","as","be","was","they","is","them","not","all","him","shall","their","from","but","have","my","me","which","on","were","by","this","out","up","are","when","had","there","ye","so","thou","thy","thee","upon","one","into","now","said","came","saying","went","also","over","after","before","let","made","make","saw","called","what","where","whom","whose","hath","doth","been","saith","lord","jehovah","god","earth","day","days","hand","house","land","man","men","son","sons","people"]);
+
+let asvData = {
+  "GEN": new Array(new Array(
+    "In the beginning God created the heavens and the earth.",
+    "And the earth was waste and void; and darkness was upon the face of the deep: and the Spirit of God moved upon the face of the waters.",
+    "And God said, Let there be light: and there was light."
+  )),
+  "EXO": Array.from({length: 20}, (_, c) => c === 19 ? Array.from({length: 20}, (_, v) => {
+    if (v === 16) return "Thou shalt not covet thy neighbor's house, thou shalt not covet thy neighbor's wife, nor his man-servant, nor his maid-servant, nor his ox, nor his ass, nor anything that is thy neighbor's.";
+    if (v === 17) return "And all the people perceived the thunderings, and the lightnings, and the voice of the trumpet, and the mountain smoking: and when the people saw it, they trembled, and stood afar off.";
+    if (v === 18) return "And they said unto Moses, Speak thou with us, and we will hear; but let not God speak with us, lest we die.";
+    if (v === 19) return "And Moses said unto the people, Fear not: for God is come to prove you, and that his fear may be before you, that ye sin not.";
+    return "";
+  }) : new Array()),
+  "ECC": Array.from({length: 4}, (_, c) => {
+    if (c === 2) return Array.from({length: 18}, (_, v) => v === 17 ? "I said in my heart, It is because of the sons of men, that God may prove them, and that they may see that they themselves are but as beasts." : "");
+    if (c === 3) return Array.from({length: 4}, (_, v) => v === 3 ? "Then I saw all labor and every skilful work, that for this a man is envied of his neighbor. This also is vanity and a striving after wind." : "");
+    return new Array();
+  }),
+  "PRO": Array.from({length: 17}, (_, c) => {
+    if (c === 13) return Array.from({length: 30}, (_, v) => v === 29 ? "A tranquil heart is the life of the flesh; But envy is the rottenness of the bones." : "");
+    if (c === 16) return Array.from({length: 3}, (_, v) => v === 2 ? "The refining pot is for silver, and the furnace for gold; But Jehovah trieth the hearts." : "");
+    return new Array();
+  }),
+  "JHN": new Array(new Array("In the beginning was the Word, and the Word was with God, and the Word was God.")),
+  "2CO": Array.from({length: 4}, (_, c) => c === 3 ? Array.from({length: 6}, (_, v) => v === 5 ? "Seeing it is God, that said, Light shall shine out of darkness, who shined in our hearts, to give the light of the knowledge of the glory of God in the face of Jesus Christ." : "") : new Array()),
+  "JOB": Array.from({length: 38}, (_, c) => c === 37 ? Array.from({length: 19}, (_, v) => v === 18 ? "Where is the way to the dwelling of light? And as for darkness, where is the place thereof?" : "") : new Array()),
+  "JAS": Array.from({length: 4}, (_, c) => {
+    if (c === 0) return Array.from({length: 3}, (_, v) => v === 2 ? "knowing that the proving of your faith worketh patience." : "");
+    return new Array();
+  })
+};
+
+let xrefMap = {
+  "GEN.1.1": new Array({ to: "JHN.1.1", rawTo: "John.1.1", votes: 185 }),
+  "GEN.1.2": new Array({ to: "JOB.38.19", rawTo: "Job.38.19", votes: 44 }),
+  "GEN.1.3": new Array({ to: "2CO.4.6", rawTo: "2Cor.4.6", votes: 210 }, { to: "JOB.38.19", rawTo: "Job.38.19", votes: 51 }),
+  "EXO.20.17": new Array({ to: "ECC.4.4", rawTo: "Eccl.4.4", votes: 68 }, { to: "PRO.14.30", rawTo: "Prov.14.30", votes: 75 }),
+  "EXO.20.20": new Array({ to: "ECC.3.18", rawTo: "Eccl.3.18", votes: 49 }, { to: "PRO.17.3", rawTo: "Prov.17.3", votes: 64 }, { to: "JAS.1.3", rawTo: "Jas.1.3", votes: 98 })
+};
+
+let planDays = new Array();
+let bookOrder = Object.keys(asvData);
+let currentMode = "keyword";
+let chunkHistory = new Array();
+let currentChunkState = null;
+
+
+// ============================================================================
+// END SECTION 4: BUILT-IN SAMPLE DATA & STOP WORDS
+// ============================================================================
+
+// ============================================================================
+// 5. START SECTION 5: FILE LOADERS & NAVIGATION
+// ============================================================================
+function initDoctrineDropdown() {
+  const sel = document.getElementById('doctrineSegmentSelect');
+  sel.innerHTML = `<option value="AUTO">Auto-Detect All Matching Lenses (Default)</option>` +
+    DOCTRINE_LENSES.map(d => `<option value="${d.id}">${d.label}</option>`).join('');
+}
+
+function parseProperCSVLine(line) {
+  const result = new Array();
+  let cur = "";
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line.charAt(i);
+    if (ch === '"') {
+      if (inQuotes && line.charAt(i + 1) === '"') { cur += '"'; i++; }
+      else { inQuotes = !inQuotes; }
+    } else if (ch === ',' && !inQuotes) {
+      result.push(cur.trim());
+      cur = "";
+    } else {
+      cur += ch;
+    }
+  }
+  result.push(cur.trim());
+  return result;
+}
+
+function findBookKeyInASV(rawName) {
+  if (!rawName) return bookOrder.at(0);
+  const clean = rawName.trim();
+  if (asvData[clean]) return clean;
+  const code = BOOK_MAP[clean] || clean.toUpperCase();
+  if (asvData[code]) return code;
+  const lowerMatch = bookOrder.find(k => k.toLowerCase() === clean.toLowerCase() || k.toLowerCase() === code.toLowerCase());
+  return lowerMatch || bookOrder.at(0);
+}
+
+document.getElementById('asvInput').addEventListener('change', function(e) {
+  const file = e.target.files.item(0);
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    asvData = JSON.parse(evt.target.result);
+    bookOrder = Object.keys(asvData);
+    document.getElementById('dbStatus').textContent = `Loaded ${bookOrder.length} books from ASV JSON! Jumping to Genesis 1:1...`;
+    populateBooks(1, 1);
+  };
+  reader.readAsText(file);
+});
+
+document.getElementById('xrefInput').addEventListener('change', function(e) {
+  const file = e.target.files.item(0);
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    const lines = evt.target.result.split(/\r?\n/);
+    xrefMap = {};
+    let count = 0;
+    for (let i = 1; i < lines.length; i++) {
+      const parts = lines.at(i).split('\t');
+      if (parts.length < 3) continue;
+      const fromNorm = normalizeRef(parts.at(0));
+      const toNorm = normalizeRef(parts.at(1).split('-').at(0));
+      const votes = parseInt(parts.at(2), 10) || 0;
+      if (!fromNorm || !toNorm) continue;
+      if (!xrefMap[fromNorm]) xrefMap[fromNorm] = new Array();
+      xrefMap[fromNorm].push({ to: toNorm, rawTo: parts.at(1), votes });
+      count++;
+    }
+    document.getElementById('dbStatus').textContent = `Loaded ${count.toLocaleString()} OpenBible cross-references!`;
+    buildCurrentView();
+  };
+  reader.readAsText(file);
+});
+
+document.getElementById('planInput').addEventListener('change', function(e) {
+  const file = e.target.files.item(0);
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    const lines = evt.target.result.split(/\r?\n/).filter(l => l.trim());
+    const headers = parseProperCSVLine(lines.at(0));
+    planDays = lines.slice(1).map(line => {
+      const vals = parseProperCSVLine(line);
+      const obj = {};
+      headers.forEach((h, i) => { obj[h] = vals.at(i) || ""; });
+      return obj;
+    });
+    const sel = document.getElementById('daySelect');
+    sel.innerHTML = planDays.map((d, idx) => `<option value="${idx}">Day ${d.Day_Number}: ${d.Scripture_Reference} — ${d.Story_and_Theme}</option>`).join('');
+    sel.value = "0";
+    document.getElementById('dbStatus').textContent = `Loaded ${planDays.length} Reading Plan Days! Jumped to Day 1.`;
+    jumpToPlanDay();
+  };
+  reader.readAsText(file);
+});
+
+function normalizeRef(refStr) {
+  const parts = refStr.trim().split('.');
+  if (parts.length < 3) return null;
+  return `${BOOK_MAP[parts.at(0)] || parts.at(0).toUpperCase()}.${parts.at(1)}.${parts.at(2)}`;
+}
+
+function getVerseText(normRef) {
+  const [book, chap, verse] = normRef.split('.');
+  const actualBookKey = findBookKeyInASV(book);
+  const cIdx = parseInt(chap, 10) - 1;
+  const vIdx = parseInt(verse, 10) - 1;
+  return (asvData[actualBookKey] && asvData[actualBookKey][cIdx] && asvData[actualBookKey][cIdx][vIdx]) ? asvData[actualBookKey][cIdx][vIdx] : "";
+}
+
+function extractWords(text) {
+  return text.toLowerCase().replace(/[^a-z\s]/g, '').split(/\s+/).filter(w => w.length >= 4 && !STOP_WORDS.has(w));
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`mode_${mode}`).classList.add('active');
+  const filterBox = document.getElementById('lensFilterBox');
+  if (mode === 'doctrine') filterBox.classList.add('show');
+  else filterBox.classList.remove('show');
+  buildCurrentView();
+}
+
+function populateBooks(defaultChap = 1, defaultVerse = 1) {
+  document.getElementById('bookSelect').innerHTML = bookOrder.map(b => `<option value="${b}">${b}</option>`).join('');
+  document.getElementById('bookSelect').value = findBookKeyInASV("Genesis");
+  updateChapters(defaultChap, defaultVerse);
+}
+
+function updateChapters(targetChap = 1, targetVerse = 1) {
+  const book = document.getElementById('bookSelect').value;
+  const chaptersArr = asvData[book] || new Array();
+  const maxC = Math.max(1, chaptersArr.length);
+  const safeC = Math.max(1, Math.min(targetChap, maxC));
+  document.getElementById('chapterSelect').innerHTML = Array.from({length: maxC}, (_, i) => `<option value="${i+1}">Chapter ${i+1}</option>`).join('');
+  document.getElementById('chapterSelect').value = safeC;
+  updateVerses(targetVerse);
+}
+
+function updateVerses(targetVerse = 1) {
+  const book = document.getElementById('bookSelect').value;
+  const chap = parseInt(document.getElementById('chapterSelect').value, 10) || 1;
+  const versesArr = (asvData[book] && asvData[book].at(chap - 1)) ? asvData[book].at(chap - 1) : new Array();
+  const maxV = Math.max(1, versesArr.length);
+  const safeV = Math.max(1, Math.min(targetVerse, maxV));
+  document.getElementById('verseSelect').innerHTML = Array.from({length: maxV}, (_, i) => `<option value="${i+1}">Verse ${i+1}</option>`).join('');
+  document.getElementById('verseSelect').value = safeV;
+  buildCurrentView();
+}
+
+function jumpToPlanDay() {
+  const idx = parseInt(document.getElementById('daySelect').value, 10);
+  if (isNaN(idx) || !planDays.at(idx)) return;
+  const d = planDays.at(idx);
+  const targetBook = findBookKeyInASV(d.Start_Book || "Genesis");
+  const startChap = Math.max(1, parseInt(d.Start_Chapter, 10) || 1);
+  document.getElementById('bookSelect').value = targetBook;
+  updateChapters(startChap, 1);
+}
+
+// ============================================================================
+// END SECTION 5: FILE LOADERS & NAVIGATION
+// ============================================================================
+
+// ============================================================================
+// START SECTION 6: RENDER ENGINE (TOP TILES + BOTTOM 3-COLUMN X-RAY VAULT)
+// ============================================================================
+
+// ============================================================================
+// 6. 3-WAY CROSS-REFERENCE BUILDER (KEYWORD vs THEME vs DOCTRINE)
+// ============================================================================
+function buildCurrentView() {
+  const book = document.getElementById('bookSelect').value;
+  const chap = parseInt(document.getElementById('chapterSelect').value, 10);
+  const startV = parseInt(document.getElementById('verseSelect').value, 10);
+  const targetWords = parseInt(document.getElementById('chunkSize').value, 10) || 75;
+  const versesArr = asvData[book].at(chap - 1);
+
+  let collectedText = new Array();
+  let collectedRefs = new Array();
+  let words = 0;
+  let endV = startV;
+
+  for (let v = startV - 1; v < versesArr.length; v++) {
+    const txt = versesArr.at(v);
+    if (!txt) continue;
+    collectedText.push(`${v + 1} ${txt}`);
+    collectedRefs.push(`${book}.${chap}.${v + 1}`);
+    words += txt.split(/\s+/).length;
+    endV = v + 1;
+    if (words >= targetWords) break;
+  }
+
+  currentChunkState = { book, chapter: chap, start_verse: startV, end_verse: endV };
+  const matchedDay = planDays.find(d => (BOOK_MAP[d.Start_Book] || d.Start_Book) === book && Number(d.Start_Chapter) <= chap && Number(d.End_Chapter) >= chap);
+  const themeLabel = matchedDay ? `Day ${matchedDay.Day_Number}: ${matchedDay.Story_and_Theme}` : "";
+  const refLabel = startV === endV ? `${book} ${chap}:${startV} (${words} words)` : `${book} ${chap}:${startV}–${endV} (${words} words)`;
+
+  document.getElementById('progressLabel').textContent = `Book ${bookOrder.indexOf(book) + 1} of ${bookOrder.length} (${book} Ch. ${chap} of ${asvData[book].length})`;
+  renderUnifiedView(refLabel, themeLabel, collectedText.join(' '), collectedRefs);
+}
+
+function inspectPastedText() {
+  const ref = document.getElementById('pasteRef').value.trim() || "Pasted Passage";
+  const text = document.getElementById('pasteText').value.trim();
+  if (!text) return;
+  renderUnifiedView(ref, "Custom BibleGateway Paste", text, new Array());
+}
+
+function matchTopThemes(text) {
+  const low = text.toLowerCase();
+  const scored = ALL_373_TAGS.map(tag => {
+    const words = tag.replace(/[\[\]\/&]/g, " ").toLowerCase().split(/\s+/).filter(w => w.length > 2);
+    let score = 0;
+    words.forEach(w => {
+      if (low.includes(w)) score += 12;
+      (CONCEPT_SYNONYMS[w] || new Array()).forEach(syn => { if (low.includes(syn)) score += 9; });
+    });
+    return { tag, score, words };
+  });
+  scored.sort((a, b) => b.score - a.score);
+  const top = scored.filter(s => s.score > 0).slice(0, 12);
+  return top.length ? top : new Array(
+    { tag: "[Creation / Wonder]", score: 1, words: new Array("creation", "wonder") },
+    { tag: "[Light / Darkness]", score: 1, words: new Array("light", "darkness") }
+  );
+}
+
+function findStrongQuestionForRef(normRef, anchorText, crossText, usedQ) {
+  const sharedWords = extractWords(`${anchorText} ${crossText}`);
+  const directQ = (xrefMap[normRef] || new Array()).find(item => {
+    if (usedQ.has(item.to)) return false;
+    const t = getVerseText(item.to);
+    return t && t.includes('?') && sharedWords.some(w => new RegExp(`\\b${w}\\b`, 'i').test(t));
+  });
+  if (directQ) {
+    usedQ.add(directQ.to);
+    return { ref: directQ.rawTo, text: getVerseText(directQ.to) };
+  }
+  for (const bk of bookOrder) {
+    for (let c = 0; c < asvData[bk].length; c++) {
+      for (let v = 0; v < asvData[bk][c].length; v++) {
+        const txt = asvData[bk][c][v];
+        const nr = `${bk}.${c+1}.${v+1}`;
+        if (!txt || !txt.includes('?') || usedQ.has(nr) || nr === normRef) continue;
+        const low = txt.toLowerCase();
+        for (const w of sharedWords) {
+          if (w === "light" && (low.includes("light bread") || low.includes("light thing"))) continue;
+          if (new RegExp(`\\b${w}\\b`, 'i').test(txt)) {
+            usedQ.add(nr);
+            return { ref: `${bk} ${c+1}:${v+1}`, text: txt };
+          }
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function renderUnifiedView(refLabel, themeLabel, fullText, normRefs) {
+  document.getElementById('activeRef').textContent = refLabel;
+  document.getElementById('activeTheme').textContent = themeLabel;
+  document.getElementById('activeText').textContent = fullText;
+
+  const tileLimit = parseInt(document.getElementById('tileCount').value, 10) || 4;
+  const selectedSegmentId = document.getElementById('doctrineSegmentSelect').value || "AUTO";
+  const storyWords = new Set(extractWords(fullText));
+  const seen = new Set(normRefs);
+
+  const tskPool = new Array();
+  normRefs.forEach(nr => {
+    (xrefMap[nr] || new Array()).forEach(item => {
+      if (!seen.has(item.to)) {
+        const txt = getVerseText(item.to);
+        if (txt) {
+          seen.add(item.to);
+          const overlap = extractWords(txt).filter(w => storyWords.has(w));
+          tskPool.push({ ...item, text: txt, overlap, genre: getGenre(item.to.split('.').at(0)) });
+        }
+      }
+    });
+  });
+
+  const detectedThemes = matchTopThemes(fullText);
+  const autoDocs = DOCTRINE_LENSES.filter(d => d.triggers.some(t => fullText.toLowerCase().includes(t)));
+  const activeDocs = selectedSegmentId === "AUTO"
+    ? (autoDocs.length ? autoDocs : new Array(DOCTRINE_LENSES.at(5), DOCTRINE_LENSES.at(0)))
+    : DOCTRINE_LENSES.filter(d => d.id === selectedSegmentId);
+
+  const strip = document.getElementById('detectedStrip');
+  strip.innerHTML = `<span style="font-size:12px; color:#94a3b8; font-weight:700;">Active Lenses:</span>` +
+    detectedThemes.slice(0, 3).map(t => `<span class="chip">${t.tag}</span>`).join('') +
+    activeDocs.slice(0, 3).map(d => `<span class="chip doc">${d.label.split(':').at(0)}</span>`).join('');
+
+  let cards = new Array();
+  const usedCards = new Set();
+  const usedQ = new Set();
+
+  if (currentMode === "keyword") {
+    const ranked = [...tskPool].sort((a, b) => (b.votes + b.overlap.length * 80) - (a.votes + a.overlap.length * 80));
+    const sliceCount = tileLimit === 999 ? ranked.length : tileLimit;
+    ranked.slice(0, sliceCount).forEach((item, i) => {
+      const kw = item.overlap.at(0) || extractWords(item.text).at(0) || "word";
+      cards.push({
+        num: i + 1,
+        headerLabel: `Keyword: "${kw.toUpperCase()}"`,
+        subLabel: `${item.rawTo} (${item.votes} TSK votes)`,
+        testament: OT_BOOKS.has(item.to.split('.').at(0)) ? "OT" : "NT",
+        genre: item.genre,
+        text: item.text,
+        q: findStrongQuestionForRef(item.to, fullText, item.text, usedQ)
+      });
+    });
+  } else if (currentMode === "theme") {
+    const maxLoop = tileLimit === 999 ? Math.max(8, tskPool.length) : tileLimit;
+    for (let i = 0; i < maxLoop; i++) {
+      const themeObj = detectedThemes.at(i % detectedThemes.length);
+      const expandedTerms = [...themeObj.words];
+      themeObj.words.forEach(w => { if (CONCEPT_SYNONYMS[w]) expandedTerms.push(...CONCEPT_SYNONYMS[w]); });
+
+      const match = tskPool.find(p => !usedCards.has(p.to) && expandedTerms.some(term => p.text.toLowerCase().includes(term)))
+        || (tileLimit === 999 ? null : tskPool.find(p => !usedCards.has(p.to)));
+
+      if (match) {
+        usedCards.add(match.to);
+        cards.push({
+          num: cards.length + 1,
+          headerLabel: themeObj.tag,
+          subLabel: `${match.rawTo} (${match.votes} votes)`,
+          testament: OT_BOOKS.has(match.to.split('.').at(0)) ? "OT" : "NT",
+          genre: match.genre,
+          text: match.text,
+          q: findStrongQuestionForRef(match.to, fullText, match.text, usedQ)
+        });
+      }
+    }
+  } else {
+    const targetDoc = activeDocs.at(0);
+    const isSingleLens = selectedSegmentId !== "AUTO" && targetDoc;
+    const slots = isSingleLens
+      ? targetDoc.facets.map(f => ({ doc: targetDoc, facetName: f.name, terms: f.terms }))
+      : activeDocs.map(d => ({ doc: d, facetName: d.label, terms: d.triggers }));
+
+    const maxLoop = tileLimit === 999 ? Math.max(slots.length, 6) : tileLimit;
+    for (let i = 0; i < maxLoop; i++) {
+      const slot = slots.at(i % slots.length);
+      let match = tskPool.find(p => !usedCards.has(p.to) && slot.terms.some(tr => p.text.toLowerCase().includes(tr)));
+
+      if (!match) {
+        for (const anc of slot.doc.anchors) {
+          if (!usedCards.has(anc) && !normRefs.includes(anc)) {
+            const txt = getVerseText(anc);
+            if (txt) {
+              match = { to: anc, rawTo: anc.replace('.', ' ').replace('.', ':'), votes: 100, text: txt, genre: getGenre(anc.split('.').at(0)) };
+              break;
+            }
+          }
+        }
+      }
+      if (!match && !isSingleLens) match = tskPool.find(p => !usedCards.has(p.to));
+
+      if (match) {
+        usedCards.add(match.to);
+        cards.push({
+          num: cards.length + 1,
+          headerLabel: slot.facetName,
+          subLabel: match.rawTo,
+          testament: OT_BOOKS.has(match.to.split('.').at(0)) ? "OT" : "NT",
+          genre: match.genre,
+          text: match.text,
+          q: findStrongQuestionForRef(match.to, fullText, match.text, usedQ)
+        });
+      }
+    }
+  }
+
+  document.getElementById('topTilesHeading').textContent = `Active Board Tiles (${cards.length} Shown)`;
+  const grid = document.getElementById('tilesGrid');
+  grid.innerHTML = cards.length ? cards.map(c => {
+    const tBadge = c.testament === "OT" ? `<span class="badge-ot">OT</span>` : `<span class="badge-nt">NT</span>`;
+    const qBlock = c.q
+      ? `<div class="q-body"><strong>Valid Biblical '?' (${c.q.ref}):</strong> "${c.q.text}"</div>`
+      : `<div style="font-size:12px; color:#64748b;"><em>(Weak '?' match hidden automatically)</em></div>`;
+    return `<div class="tile-card ${c.testament === 'NT' ? 'nt' : ''}">
+      <div class="tile-head">
+        <strong style="color:#fff; font-size:15px;">#${c.num} ${c.headerLabel}</strong>
+        <div>${tBadge} <span class="badge-genre">${c.genre}</span></div>
+      </div>
+      <div style="font-size:12px; color:#93c5fd; font-weight:700; margin-bottom:6px;">Cross-Reference: ${c.subLabel}</div>
+      <div class="verse-body">"${c.text}"</div>
+      ${qBlock}
+    </div>`;
+  }).join('') : `<div class="card">No tiles matched for this filter. Try switching to Auto-Detect or loading your full ASV &amp; TSK files!</div>`;
+
+  // Bottom 3-Column X-Ray Vault
+  let vaultPool = [...tskPool].sort((a, b) => b.votes - a.votes);
+  if (currentMode === "doctrine" && selectedSegmentId !== "AUTO") {
+    const seg = DOCTRINE_LENSES.find(d => d.id === selectedSegmentId);
+    if (seg) {
+      vaultPool = vaultPool.filter(p => seg.triggers.some(tr => p.text.toLowerCase().includes(tr)));
+      seg.anchors.forEach(anc => {
+        if (!vaultPool.some(v => v.to === anc) && !normRefs.includes(anc)) {
+          const txt = getVerseText(anc);
+          if (txt) vaultPool.unshift({ to: anc, rawTo: anc.replace('.', ' ').replace('.', ':'), votes: 100, text: txt, genre: getGenre(anc.split('.').at(0)) });
+        }
+      });
+      document.getElementById('vaultHeading').textContent = `Filtered X-Ray Vault — Showing Only ${seg.label}`;
+    }
+  } else {
+    document.getElementById('vaultHeading').textContent = `Full Cross-Reference X-Ray Vault (Everything in TSK Pool)`;
+  }
+
+  const otVault = vaultPool.filter(l => OT_BOOKS.has(l.to.split('.').at(0)));
+  const ntVault = vaultPool.filter(l => !OT_BOOKS.has(l.to.split('.').at(0)));
+
+  const qVault = new Array();
+  const seenVaultQ = new Set();
+  const filterTerms = (currentMode === "doctrine" && selectedSegmentId !== "AUTO")
+    ? new Set((DOCTRINE_LENSES.find(d => d.id === selectedSegmentId) || { triggers: new Array() }).triggers)
+    : storyWords;
+
+  vaultPool.forEach(l => {
+    if (l.text.includes('?') && !seenVaultQ.has(l.to)) {
+      seenVaultQ.add(l.to);
+      qVault.push({ ref: l.rawTo, text: l.text, reason: `Direct TSK (${l.votes} votes)` });
+    }
+  });
+
+  bookOrder.forEach(bk => {
+    asvData[bk].forEach((chArr, cIdx) => {
+      chArr.forEach((txt, vIdx) => {
+        if (!txt || !txt.includes('?')) return;
+        const nr = `${bk}.${cIdx+1}.${vIdx+1}`;
+        if (seenVaultQ.has(nr) || normRefs.includes(nr)) return;
+        const low = txt.toLowerCase();
+        for (const kw of filterTerms) {
+          if (kw === "light" && (low.includes("light bread") || low.includes("light thing"))) continue;
+          if (new RegExp(`\\b${kw}\\b`, 'i').test(txt)) {
+            seenVaultQ.add(nr);
+            qVault.push({ ref: `${bk} ${cIdx+1}:${vIdx+1}`, text: txt, reason: `Matches "${kw}"` });
+            break;
+          }
+        }
+      });
+    });
+  });
+
+  document.getElementById('statTotal').textContent = vaultPool.length;
+  document.getElementById('statOT').textContent = otVault.length;
+  document.getElementById('statNT').textContent = ntVault.length;
+  document.getElementById('statQ').textContent = qVault.length;
+
+  document.getElementById('otList').innerHTML = otVault.length
+    ? otVault.map((l, i) => `<div class="vault-item"><span class="ref-tag"><span>#${i+1} ${l.rawTo} [${l.genre}]</span><span class="vote-pill">${l.votes} votes</span></span>"${l.text}"</div>`).join('')
+    : `<div style="color:#64748b; font-size:13px;">No Old Testament matches in this view.</div>`;
+
+  document.getElementById('ntList').innerHTML = ntVault.length
+    ? ntVault.map((l, i) => `<div class="vault-item nt"><span class="ref-tag"><span>#${i+1} ${l.rawTo} [${l.genre}]</span><span class="vote-pill">${l.votes} votes</span></span>"${l.text}"</div>`).join('')
+    : `<div style="color:#64748b; font-size:13px;">No New Testament matches in this view.</div>`;
+
+  document.getElementById('qList').innerHTML = qVault.length
+    ? qVault.slice(0, 30).map(q => `<div class="vault-item q"><span class="ref-tag"><span>${q.ref}</span><span class="vote-pill">${q.reason}</span></span>"${q.text}"</div>`).join('')
+    : `<div style="color:#64748b; font-size:13px;">No valid Biblical '?' matches found.</div>`;
+}
+
+function nextChunk() {
+  if (!currentChunkState) return;
+  chunkHistory.push({ ...currentChunkState });
+  let { book, chapter, end_verse } = currentChunkState;
+  if (end_verse < asvData[book].at(chapter - 1).length) {
+    document.getElementById('verseSelect').value = end_verse + 1;
+    buildCurrentView();
+  } else if (chapter < asvData[book].length) {
+    updateChapters(chapter + 1, 1);
+  } else {
+    const nextIdx = bookOrder.indexOf(book) + 1;
+    if (nextIdx < bookOrder.length) {
+      document.getElementById('bookSelect').value = bookOrder.at(nextIdx);
+      updateChapters(1, 1);
+    }
+  }
+}
+
+function prevChunk() {
+  if (!chunkHistory.length) return;
+  const prev = chunkHistory.pop();
+  document.getElementById('bookSelect').value = prev.book;
+  updateChapters(prev.chapter, prev.start_verse);
+}
+
+initDoctrineDropdown();
+populateBooks(1, 1);
+
+
+// ============================================================================
+// END SECTION 6: RENDER ENGINE (TOP TILES + BOTTOM 3-COLUMN X-RAY VAULT)
+// ============================================================================
+
+</script>
+</body>
+</html>
+
