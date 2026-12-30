@@ -1001,6 +1001,38 @@ populateBooks(1, 1);
 // ============================================================================
 
 </script>
+ <script>
+window.addEventListener('DOMContentLoaded', async () => {
+  const autoFiles = [
+    { url: 'z-asv.json', index: 0, type: 'application/json' },
+    { url: 'cross_references.txt', index: 1, type: 'text/plain' },
+    { url: 'Master_365_Headers_ASV_Text_127_Columns_Reading_Planner.csv', index: 2, type: 'text/csv' }
+  ];
+
+  const fileInputs = document.querySelectorAll('input[type="file"]');
+
+  for (const item of autoFiles) {
+    try {
+      const response = await fetch(item.url);
+      if (!response.ok) continue;
+      const blob = await response.blob();
+      const file = new File([blob], item.url, { type: item.type });
+
+      const dt = new DataTransfer();
+      dt.items.add(file);
+
+      const input = fileInputs[item.index];
+      if (input) {
+        input.files = dt.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    } catch (err) {
+      console.warn('Auto-load skipped for:', item.url, err);
+    }
+  }
+});
+</script>
+
 </body>
 </html>
 
