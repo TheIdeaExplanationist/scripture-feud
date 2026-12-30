@@ -1030,6 +1030,10 @@ window.addEventListener('DOMContentLoaded', async () => {
       console.warn('Auto-load skipped for:', item.url, err);
     }
   }
+   if (fileInputs[0]) {
+    const step1Box = fileInputs[0].closest('div[class*="card"], section, .panel, .box') || fileInputs[0].parentElement.parentElement.parentElement;
+    if (step1Box) step1Box.style.display = 'none';
+  }
 });
 </script>
 
